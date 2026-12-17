@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Manx Webcams</title>
+<meta name="description" content="All ten Isle of Man Government live webcams in one page — Mountain Road, Douglas, Peel, Port Erin, Ramsey and Castletown — refreshing automatically.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2545">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manx Cams">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2545;--navy2:#13315c;--red:#cf142b;--sea:#8da9c4;--ink:#f3f6fa;--mut:#a9b8cc;--card:#112d50}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;margin:0;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:18px 0 10px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--red);display:grid;place-items:center;flex:none}
+header h1{font-size:clamp(30px,6vw,46px);letter-spacing:.3px}
+header p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--navy2);border:1px solid #2a4a75;border-radius:10px;padding:10px 14px;min-height:44px;font-weight:600;font-size:14px}
+.btn.red{background:var(--red);border-color:var(--red)}
+select.btn{appearance:none;padding-right:14px;font-size:16px}
+</style>
+<header class="wrap">
+  <div class="top">
+    <div class="logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>
+    </div>
+    <div>
+      <h1>Manx Webcams</h1>
+      <p>Live Isle of Man views · <span id="status">loading…</span></p>
+    </div>
+    <div class="tools">
+      <label for="rate" class="sr" style="position:absolute;left:-9999px">Refresh every</label>
+      <select id="rate" class="btn" aria-label="Refresh interval">
+        <option value="30">Every 30s</option>
+        <option value="60" selected>Every 1 min</option>
+        <option value="120">Every 2 min</option>
+        <option value="300">Every 5 min</option>
+        <option value="0">Paused</option>
+      </select>
+      <button id="refreshAll" class="btn red">Refresh now</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;max-height:62vh;width:100%;cursor:zoom-in}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(5,15,30,.85));display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.hero h2{font-size:clamp(26px,5vw,40px)}
+.live{display:inline-flex;align-items:center;gap:6px;background:var(--red);font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.5px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.hero .when{margin-left:auto;font-size:13px;color:#dbe4ef}
+</style>
+<section class="wrap" aria-label="Featured webcam">
+  <div class="hero" id="hero" role="button" tabindex="0" aria-label="Open featured webcam full screen">
+    <img id="heroImg" alt="" referrerpolicy="no-referrer">
+    <div class="cap">
+      <div><span class="live">LIVE</span><h2 id="heroName"></h2></div>
+      <span class="when" id="heroWhen"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;scrollbar-width:none}
+.chip{flex:none;border:1px solid #2a4a75;background:transparent;border-radius:99px;padding:8px 16px;min-height:44px;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:#fff;color:var(--navy);border-color:#fff}
+</style>
+<nav class="wrap chips" id="chips" aria-label="Filter webcams"></nav>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;padding:8px 0 24px}
+.cam{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.shot{position:relative;aspect-ratio:16/9;background:#061629;border:0;padding:0;cursor:zoom-in;display:block;width:100%}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .4s}
+.shot.off img{opacity:.15}
+.shot .err{position:absolute;inset:0;display:none;place-items:center;text-align:center;font-size:13px;color:var(--mut);padding:12px}
+.shot.off .err{display:grid}
+.bar{position:absolute;left:0;bottom:0;height:3px;background:var(--red);width:0}
+.meta{display:flex;align-items:center;gap:6px;padding:10px 6px 10px 14px}
+.meta h3{font-size:22px;flex:1}
+.meta small{display:block;font-family:Inter,sans-serif;font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}
+.ico{background:none;border:0;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--mut)}
+.ico:hover{background:#1b3c66;color:#fff}
+.ico[aria-pressed=true]{color:#ffcf3f}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}
+</style>
+<main class="wrap"><div class="grid" id="grid"></div></main>
+
+<style>
+footer{border-top:1px solid #1f3d66;padding:18px 0 30px;color:var(--mut);font-size:13px}
+footer a{color:#fff}
+</style>
+<footer class="wrap">
+  Images © Isle of Man Government, from <a href="https://www.gov.im/webcams">gov.im/webcams</a>, used under the Open Government Licence.
+  Webcam not working? The Government page says to report it to Isle of Man Harbours.
+</footer>
+
+<style>
+.viewer{position:fixed;inset:0;background:#020a14;z-index:10;display:none;flex-direction:column}
+.viewer.on{display:flex}
+.vtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
+.vtop h2{font-size:26px;flex:1}
+.vtop small{display:block;font:12px Inter,sans-serif;color:var(--mut)}
+.slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:8px}
+.slide img{max-width:100%;max-height:100%;object-fit:contain}
+.vnav{display:flex;justify-content:center;gap:10px;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px)}
+</style>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Webcam viewer">
+  <div class="vtop">
+    <h2 id="vName"></h2>
+    <button class="btn" id="vClose" aria-label="Close viewer">Close ✕</button>
+  </div>
+  <div class="slides" id="slides"></div>
+  <div class="vnav">
+    <button class="btn" id="vPrev">← Previous</button>
+    <button class="btn red" id="vRefresh">Refresh</button>
+    <button class="btn" id="vNext">Next →</button>
+  </div>
+</div>
+
+<script>
+{
+const B='https://images.gov.im/webcams/';
+const CAMS=[
+  {id:'bungalow-north',name:'Bungalow (A18 North)',area:'mountain',place:'Mountain Road',file:'bungalow3.jpg'},
+  {id:'bungalow-south',name:'Bungalow (A18 South)',area:'mountain',place:'Mountain Road',file:'bungalow1.jpg'},
+  {id:'laxey-valley',name:'Bungalow (Laxey Valley)',area:'mountain',place:'Mountain Road',file:'bungalow2.jpg'},
+  {id:'douglas-marina',name:'Douglas Marina',area:'douglas',place:'Douglas',file:'douglas_00001.jpg'},
+  {id:'douglas-prom',name:'Douglas Promenade',area:'douglas',place:'Douglas',file:'DTL_00001.jpg'},
+  {id:'douglas-outer',name:'Douglas Outer Harbour',area:'douglas',place:'Douglas',file:'ed_tower.jpg'},
+  {id:'peel',name:'Peel Breakwater',area:'coast',place:'West',file:'peel_00001.jpg'},
+  {id:'port-erin',name:'Port Erin Bay',area:'coast',place:'South',file:'PortErin.jpg'},
+  {id:'castletown',name:'Castletown Bay',area:'coast',place:'South',file:'Castletown_Bay.jpg'},
+  {id:'ramsey',name:'Ramsey',area:'coast',place:'North',file:'Ramsey_00001.jpg'}
+];
+const FILTERS=[['all','All cams'],['fav','★ Favourites'],['mountain','Mountain Road'],['douglas','Douglas'],['coast','Harbours & bays']];
+
+const store={get(k,d){try{const v=localStorage.getItem('manxcams:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('manxcams:'+k,JSON.stringify(v))}catch(e){}}};
+
+let favs=new Set(store.get('favs',[]));
+let filter=store.get('filter','all');
+let featured=store.get('featured','bungalow-north');
+let rate=+store.get('rate',60);
+const loaded={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=c=>B+c.file+'?t='+Date.now();
+const hhmm=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const camById=id=>CAMS.find(c=>c.id===id)||CAMS[0];
+
+$('rate').value=String(rate);
+
+function chips(){
+  $('chips').innerHTML=FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filter}">${l}</button>`).join('');
+}
+function visible(){
+  return CAMS.filter(c=>filter==='all'||(filter==='fav'?favs.has(c.id):c.area===filter));
+}
+function grid(){
+  const list=visible();
+  $('grid').innerHTML=list.length?list.map(c=>`
+    <article class="cam" id="cam-${c.id}">
+      <button class="shot" data-open="${c.id}" aria-label="Open ${esc(c.name)} full screen">
+        <img alt="Live view: ${esc(c.name)}" referrerpolicy="no-referrer" loading="lazy" data-cam="${c.id}">
+        <span class="err">Camera image not available right now</span>
+        <span class="bar"></span>
+      </button>
+      <div class="meta">
+        <h3>${esc(c.name)}<small data-when="${c.id}">${c.place}</small></h3>
+        <button class="ico" data-feature="${c.id}" aria-label="Show ${esc(c.name)} as main view" title="Make main view">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></button>
+        <button class="ico" data-fav="${c.id}" aria-pressed="${favs.has(c.id)}" aria-label="Favourite ${esc(c.name)}" title="Favourite">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="${favs.has(c.id)?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
+      </div>
+    </article>`).join(''):`<p class="empty">No favourites yet — tap the ☆ on any camera to pin it here.</p>`;
+  document.querySelectorAll('img[data-cam]').forEach(img=>load(img,camById(img.dataset.cam)));
+}
+function load(img,c){
+  const shot=img.closest('.shot');
+  img.onload=()=>{shot&&shot.classList.remove('off');loaded[c.id]=new Date();stamp(c.id)};
+  img.onerror=()=>{shot&&shot.classList.add('off');document.querySelectorAll(`[data-when="${c.id}"]`).forEach(e=>e.textContent=c.place+' · offline')};
+  img.src=url(c);
+}
+function stamp(id){
+  const t=loaded[id];if(!t)return;
+  const c=camById(id);
+  document.querySelectorAll(`[data-when="${id}"]`).forEach(e=>e.textContent=`${c.place} · updated ${hhmm(t)}`);
+  if(id===featured)$('heroWhen').textContent='Updated '+hhmm(t);
+}
+function hero(){
+  const c=camById(featured);
+  $('heroName').textContent=c.name;
+  const img=$('heroImg');img.alt='Live view: '+c.name;
+  img.onload=()=>{loaded[c.id]=new Date();stamp(c.id)};
+  img.onerror=()=>{$('heroWhen').textContent='Camera offline'};
+  img.src=url(c);
+}
+function refreshAll(){
+  hero();
+  document.querySelectorAll('img[data-cam]').forEach(img=>load(img,camById(img.dataset.cam)));
+  if($('viewer').classList.contains('on'))document.querySelectorAll('.slide img').forEach(img=>img.src=url(camById(img.dataset.v)));
+  left=rate;
+}
+
+/* timer */
+let left=rate;
+function tick(){
+  if(document.hidden)return;
+  if(rate>0){
+    left--;
+    if(left<=0)refreshAll();
+    $('status').textContent=`next refresh in ${left}s`;
+    const pct=100-(left/rate*100);
+    document.querySelectorAll('.bar').forEach(b=>b.style.width=pct+'%');
+  }else{$('status').textContent='auto-refresh paused';document.querySelectorAll('.bar').forEach(b=>b.style.width='0')}
+}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll()});
+
+/* viewer */
+let vList=[];
+function openViewer(id){
+  vList=visible().some(c=>c.id===id)?visible():CAMS;
+  $('slides').innerHTML=vList.map(c=>`<div class="slide"><img data-v="${c.id}" alt="Live view: ${esc(c.name)}" referrerpolicy="no-referrer"></div>`).join('');
+  document.querySelectorAll('.slide img').forEach(img=>img.src=url(camById(img.dataset.v)));
+  $('viewer').classList.add('on');document.body.style.overflow='hidden';
+  const i=vList.findIndex(c=>c.id===id);
+  requestAnimationFrame(()=>{$('slides').scrollLeft=i*$('slides').clientWidth;vTitle()});
+  $('vClose').focus();
+}
+function vIndex(){return Math.round($('slides').scrollLeft/Math.max(1,$('slides').clientWidth))}
+function vTitle(){const c=vList[vIndex()];if(c)$('vName').textContent=c.name}
+function vGo(d){const s=$('slides');const i=Math.max(0,Math.min(vList.length-1,vIndex()+d));s.scrollTo({left:i*s.clientWidth,behavior:'smooth'})}
+function closeViewer(){$('viewer').classList.remove('on');document.body.style.overflow=''}
+$('slides').addEventListener('scroll',()=>vTitle(),{passive:true});
+$('vPrev').onclick=()=>vGo(-1);$('vNext').onclick=()=>vGo(1);$('vClose').onclick=closeViewer;
+$('vRefresh').onclick=()=>{const c=vList[vIndex()];const img=document.querySelector(`.slide img[data-v="${c.id}"]`);img.src=url(c)};
+document.addEventListener('keydown',e=>{
+  if(!$('viewer').classList.contains('on'))return;
+  if(e.key==='Escape')closeViewer();
+  if(e.key==='ArrowRight')vGo(1);
+  if(e.key==='ArrowLeft')vGo(-1);
+});
+
+/* events */
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;store.set('filter',filter);chips();grid()});
+$('grid').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'),f=e.target.closest('[data-fav]'),m=e.target.closest('[data-feature]');
+  if(o)openViewer(o.dataset.open);
+  if(f){const id=f.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);store.set('favs',[...favs]);grid()}
+  if(m){featured=m.dataset.feature;store.set('featured',featured);hero();window.scrollTo({top:0,behavior:'smooth'})}
+});
+$('hero').addEventListener('click',()=>openViewer(featured));
+$('hero').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openViewer(featured)}});
+$('refreshAll').onclick=refreshAll;
+$('rate').onchange=()=>{rate=+$('rate').value;store.set('rate',rate);left=rate;tick()};
+
+chips();hero();grid();tick();
+}
+</script>
+</body>
+</html>
